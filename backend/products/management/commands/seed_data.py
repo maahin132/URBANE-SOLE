@@ -243,7 +243,7 @@ class Command(BaseCommand):
 
         # 6. Banners
         banner_specs = [
-            ('hero', 'Architectural silhouettes built for daily wear.', 'Autumn / Winter 2026', 'Full-grain leathers, sculpted midsoles, and understated lines engineered to stay in rotation.', 'Shop Collection', '/shop', 'banners/hero-campaign.jpg', 1),
+            ('hero', 'Architectural silhouettes built for daily wear.', 'Autumn / Winter 2026', 'Full-grain leathers, sculpted midsoles, and understated lines engineered to stay in rotation.', 'Shop Collection', '/shop', 'banners/hero-lifestyle.jpg', 1),
             ('promo_primary', 'The Boot Edit', 'Seasonal Craft', 'Weather-ready Chelsea boots and natural crepe chukkas shaped on slim lasts.', 'Shop Boots', '/shop?category=boots', 'banners/promo-boots.jpg', 2),
             ('promo_secondary', 'Everyday Runners', 'Movement Series', 'Balanced suede and engineered knit silhouettes designed for effortless pacing.', 'Shop Runners', '/shop?category=runners', 'banners/promo-runners.jpg', 3),
         ]

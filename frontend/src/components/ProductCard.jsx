@@ -70,7 +70,12 @@ export default function ProductCard({ product }) {
       </Link>
 
       <Link to={`/product/${product.slug}`}>
-        <div className="product-card-brand">{product.brand?.name}</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span className="product-card-brand">{product.brand?.name}</span>
+          {product.category?.name && (
+            <span className="text-caption" style={{ fontSize: 11 }}>{product.category.name}</span>
+          )}
+        </div>
         <h3 className="product-card-title">{product.name}</h3>
       </Link>
 

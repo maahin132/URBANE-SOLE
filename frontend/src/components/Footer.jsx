@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 
@@ -24,74 +25,64 @@ export default function Footer() {
   };
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer-v2">
       <div className="container">
-        <div className="footer-grid">
-          <div>
-            <Link to="/" className="brand-logo" style={{ marginBottom: 12 }}>
-              <span className="brand-logo-mark">U</span>
+        <div className="footer-v2-top">
+          <div className="footer-v2-brand">
+            <Link to="/" className="brand-wordmark" style={{ marginBottom: 10 }}>
+              <span className="brand-wordmark-bar" aria-hidden="true" />
               <span>URBANE SOLE</span>
             </Link>
-            <p className="text-muted" style={{ fontSize: 13.5, maxWidth: 300, lineHeight: 1.65 }}>
-              Modern, understated footwear crafted for everyday movement. Full-grain leathers, breathable knits, and lasting silhouettes.
+            <p className="text-muted" style={{ fontSize: 13.5, maxWidth: 260 }}>
+              Understated everyday footwear crafted with lasting materials.
             </p>
           </div>
 
-          <div>
-            <div className="footer-heading">Shop</div>
-            <div className="footer-links">
-              <Link to="/shop">All Footwear</Link>
-              <Link to="/shop?collection=new">New Arrivals</Link>
-              <Link to="/shop?collection=bestseller">Best Sellers</Link>
-              <Link to="/shop?collection=trending">Trending</Link>
-              <Link to="/shop?collection=sale">Offers</Link>
+          <div className="footer-v2-links">
+            <div>
+              <div className="footer-heading">Shop</div>
+              <div className="footer-links">
+                <Link to="/shop">All Footwear</Link>
+                <Link to="/shop?collection=new">New Arrivals</Link>
+                <Link to="/shop?collection=bestseller">Best Sellers</Link>
+              </div>
+            </div>
+            <div>
+              <div className="footer-heading">Help</div>
+              <div className="footer-links">
+                <Link to="/about">About</Link>
+                <Link to="/contact">Contact</Link>
+                <Link to="/faq">FAQ</Link>
+                <Link to="/return-policy">Returns</Link>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div className="footer-heading">Company</div>
-            <div className="footer-links">
-              <Link to="/about">About Us</Link>
-              <Link to="/contact">Contact Us</Link>
-              <Link to="/faq">FAQ</Link>
-              <Link to="/account?tab=orders">Track Order</Link>
-            </div>
-          </div>
-
-          <div>
-            <div className="footer-heading">Policies</div>
-            <div className="footer-links">
-              <Link to="/shipping-policy">Shipping Policy</Link>
-              <Link to="/return-policy">Returns & Refunds</Link>
-              <Link to="/privacy-policy">Privacy Policy</Link>
-              <Link to="/terms">Terms & Conditions</Link>
-            </div>
-          </div>
-
-          <div>
-            <div className="footer-heading">Newsletter</div>
-            <p className="text-muted" style={{ fontSize: 13, marginBottom: 12 }}>
-              Receive seasonal launches and private archive invitations.
-            </p>
-            <form onSubmit={handleSubscribe} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="footer-v2-news">
+            <div className="footer-heading">Updates</div>
+            <form onSubmit={handleSubscribe} className="footer-v2-form">
               <input
                 type="email"
                 className="form-input"
-                placeholder="you@example.com"
+                placeholder="Email for new drops"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-                {submitting ? 'Joining...' : 'Subscribe'}
+              <button type="submit" className="btn btn-primary btn-sm" disabled={submitting} aria-label="Subscribe">
+                <ArrowRight size={15} />
               </button>
             </form>
           </div>
         </div>
 
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} URBANE SOLE. All rights reserved.</span>
-          <span>Mumbai · Bengaluru · New Delhi</span>
+        <div className="footer-v2-bottom">
+          <span>© {new Date().getFullYear()} URBANE SOLE</span>
+          <div className="footer-v2-legal">
+            <Link to="/shipping-policy">Shipping</Link>
+            <Link to="/privacy-policy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+          </div>
         </div>
       </div>
     </footer>

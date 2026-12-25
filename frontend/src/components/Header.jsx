@@ -38,10 +38,10 @@ export default function Header() {
   return (
     <>
       <div className="announcement-bar">
-        Complimentary express shipping on orders over ₹4,999 · 30-day size exchanges
+        Free shipping over ₹4,999 · 30-day size exchanges
       </div>
 
-      <header className="site-header">
+      <header className="site-header site-header-v2">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button
@@ -50,16 +50,16 @@ export default function Header() {
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
-              <Menu size={20} />
+              <Menu size={19} />
             </button>
-            <Link to="/" className="brand-logo">
-              <span className="brand-logo-mark">U</span>
+            <Link to="/" className="brand-wordmark">
+              <span className="brand-wordmark-bar" aria-hidden="true" />
               <span>URBANE SOLE</span>
             </Link>
           </div>
 
-          <nav className="nav-links" aria-label="Primary">
-            <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+          <nav className="nav-pill-group" aria-label="Primary">
+            <NavLink to="/" end className={({ isActive }) => `nav-pill-link ${isActive ? 'active' : ''}`}>
               Home
             </NavLink>
 
@@ -70,29 +70,23 @@ export default function Header() {
             >
               <button
                 type="button"
-                className="nav-link"
+                className="nav-pill-link"
                 onClick={() => navigate('/shop')}
               >
-                Shop <ChevronDown size={14} />
+                Shop <ChevronDown size={13} />
               </button>
               <AnimatePresence>
                 {catOpen && (
                   <motion.div
                     className="nav-dropdown"
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.16 }}
                   >
-                    <Link to="/shop" onClick={() => setCatOpen(false)}>
-                      All Footwear
-                    </Link>
-                    <Link to="/shop?collection=new" onClick={() => setCatOpen(false)}>
-                      New Arrivals
-                    </Link>
-                    <Link to="/shop?collection=bestseller" onClick={() => setCatOpen(false)}>
-                      Best Sellers
-                    </Link>
+                    <Link to="/shop" onClick={() => setCatOpen(false)}>All Footwear</Link>
+                    <Link to="/shop?collection=new" onClick={() => setCatOpen(false)}>New Arrivals</Link>
+                    <Link to="/shop?collection=bestseller" onClick={() => setCatOpen(false)}>Best Sellers</Link>
                     <div style={{ height: 1, background: 'var(--border)', margin: '6px 8px' }} />
                     {categories.map((cat) => (
                       <Link
@@ -109,39 +103,40 @@ export default function Header() {
               </AnimatePresence>
             </div>
 
-            <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <NavLink to="/about" className={({ isActive }) => `nav-pill-link ${isActive ? 'active' : ''}`}>
               About
             </NavLink>
-            <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <NavLink to="/contact" className={({ isActive }) => `nav-pill-link ${isActive ? 'active' : ''}`}>
               Contact
             </NavLink>
           </nav>
 
-          <div className="header-actions">
+          <div className="header-actions-v2">
             <button
               type="button"
-              className="icon-btn"
+              className="header-search-trigger"
               onClick={() => setSearchOpen((o) => !o)}
               aria-label="Search shoes"
             >
-              <Search size={18} />
+              <Search size={15} />
+              <span>Search</span>
             </button>
 
             <div className="nav-item">
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn-v2"
                 onClick={() => (user ? setUserOpen((o) => !o) : navigate('/login'))}
                 aria-label="Account"
               >
-                <User size={18} />
+                <User size={16} />
               </button>
               <AnimatePresence>
                 {user && userOpen && (
                   <motion.div
                     className="nav-dropdown"
                     style={{ left: 'auto', right: 0 }}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.16 }}
@@ -165,12 +160,13 @@ export default function Header() {
 
             <button
               type="button"
-              className="icon-btn"
+              className="bag-btn-v2"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open shopping bag"
             >
-              <ShoppingBag size={18} />
-              {cart.item_count > 0 && <span className="cart-badge">{cart.item_count}</span>}
+              <ShoppingBag size={15} />
+              <span>Bag</span>
+              {cart.item_count > 0 && <span className="bag-count-v2">{cart.item_count}</span>}
             </button>
           </div>
         </div>
@@ -189,7 +185,7 @@ export default function Header() {
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="Search sneakers, loafers, chelsea boots, brands..."
+                    placeholder="Search sneakers, loafers, chelsea boots..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     autoFocus
@@ -223,7 +219,7 @@ export default function Header() {
               transition={{ duration: 0.24 }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="brand-logo">URBANE SOLE</span>
+                <span className="brand-wordmark"><span className="brand-wordmark-bar" />URBANE SOLE</span>
                 <button type="button" className="icon-btn" onClick={() => setMobileOpen(false)}>
                   <X size={18} />
                 </button>
@@ -237,8 +233,8 @@ export default function Header() {
                   {c.name}
                 </Link>
               ))}
-              <Link to="/about" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>About Us</Link>
-              <Link to="/contact" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>Contact Us</Link>
+              <Link to="/about" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>About</Link>
+              <Link to="/contact" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>Contact</Link>
               <Link to={user ? '/account' : '/login'} className="mobile-nav-link" onClick={() => setMobileOpen(false)}>
                 {user ? 'My Account' : 'Sign In'}
               </Link>
