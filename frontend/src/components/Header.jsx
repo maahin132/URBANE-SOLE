@@ -87,6 +87,13 @@ export default function Header() {
                     <Link to="/shop" onClick={() => setCatOpen(false)}>
                       All Footwear
                     </Link>
+                    <Link to="/shop?collection=new" onClick={() => setCatOpen(false)}>
+                      New Arrivals
+                    </Link>
+                    <Link to="/shop?collection=bestseller" onClick={() => setCatOpen(false)}>
+                      Best Sellers
+                    </Link>
+                    <div style={{ height: 1, background: 'var(--border)', margin: '6px 8px' }} />
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
@@ -102,12 +109,6 @@ export default function Header() {
               </AnimatePresence>
             </div>
 
-            <Link to="/shop?collection=new" className="nav-link">
-              New Arrivals
-            </Link>
-            <Link to="/shop?collection=bestseller" className="nav-link">
-              Best Sellers
-            </Link>
             <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               About
             </NavLink>
@@ -229,6 +230,8 @@ export default function Header() {
               </div>
               <Link to="/" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>Home</Link>
               <Link to="/shop" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>All Footwear</Link>
+              <Link to="/shop?collection=new" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>New Arrivals</Link>
+              <Link to="/shop?collection=bestseller" className="mobile-nav-link" onClick={() => setMobileOpen(false)}>Best Sellers</Link>
               {categories.map((c) => (
                 <Link key={c.id} to={`/shop?category=${c.slug}`} className="mobile-nav-link" onClick={() => setMobileOpen(false)}>
                   {c.name}
