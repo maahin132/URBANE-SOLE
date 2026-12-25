@@ -1,0 +1,33 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('overview/', views.dashboard_overview_view, name='admin-overview'),
+    path('reports/', views.admin_reports_view, name='admin-reports'),
+    path('products/', views.admin_products_view, name='admin-products'),
+    path('products/<int:product_id>/', views.admin_product_detail_view, name='admin-product-detail'),
+    path('products/<int:product_id>/variants/', views.admin_add_variant_view, name='admin-add-variant'),
+    path('product-images/<int:image_id>/', views.admin_delete_product_image_view, name='admin-delete-image'),
+    path('inventory/', views.admin_inventory_view, name='admin-inventory'),
+    path('inventory/<int:variant_id>/', views.admin_update_inventory_view, name='admin-update-inventory'),
+    path('categories/', views.admin_categories_view, name='admin-categories'),
+    path('categories/<int:pk>/', views.admin_category_detail_view, name='admin-category-detail'),
+    path('brands/', views.admin_brands_view, name='admin-brands'),
+    path('brands/<int:pk>/', views.admin_brand_detail_view, name='admin-brand-detail'),
+    path('sizes/', views.admin_sizes_view, name='admin-sizes'),
+    path('orders/', views.admin_orders_view, name='admin-orders'),
+    path('orders/<int:order_id>/', views.admin_order_detail_view, name='admin-order-detail'),
+    path('customers/', views.admin_customers_view, name='admin-customers'),
+    path('customers/<int:user_id>/', views.admin_customer_detail_view, name='admin-customer-detail'),
+    path('coupons/', views.admin_coupons_view, name='admin-coupons'),
+    path('coupons/<int:pk>/', views.admin_coupon_detail_view, name='admin-coupon-detail'),
+    path('banners/', views.admin_banners_view, name='admin-banners'),
+    path('banners/<int:pk>/', views.admin_banner_detail_view, name='admin-banner-detail'),
+    path('reviews/', views.admin_reviews_view, name='admin-reviews'),
+    path('reviews/<int:pk>/', views.admin_review_detail_view, name='admin-review-detail'),
+    path('messages/', views.admin_messages_view, name='admin-messages'),
+    path('messages/<int:pk>/', views.admin_message_detail_view, name='admin-message-detail'),
+    path('subscribers/<int:pk>/', views.admin_subscriber_delete_view, name='admin-subscriber-delete'),
+    path('content/', views.admin_content_view, name='admin-content-list'),
+    path('content/<slug:slug>/', views.admin_content_view, name='admin-content-detail'),
+]
