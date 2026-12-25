@@ -1,15 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, RefreshCw, ShieldCheck, Truck, Award } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Award, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { formatPrice } from '../utils/format';
 import ProductCard from '../components/ProductCard';
 import { PageTransition, ScrollReveal } from '../components/MotionPrimitives';
+
+const TABS = [
+  { id: 'new_arrivals', label: 'New Arrivals', link: '/shop?collection=new' },
+  { id: 'best_sellers', label: 'Best Sellers', link: '/shop?collection=bestseller' },
+  { id: 'trending', label: 'Trending', link: '/shop?collection=trending' },
+];
 
 export default function HomePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('new_arrivals');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { showToast } = useToast();
@@ -38,169 +46,158 @@ export default function HomePage() {
 
   const hero = data?.hero_banners?.[0];
   const promos = data?.promo_banners || [];
+  const categories = data?.categories || [];
+  const spotlight = data?.featured?.[0] || data?.best_sellers?.[0];
+  const activeTabMeta = TABS.find((t) => t.id === activeTab) || TABS[0];
+  const activeProducts = data?.[activeTab] || [];
 
   return (
     <PageTransition>
-      {/* Hero */}
-      <section className="hero">
-        {hero?.image && (
-          <div className="hero-media">
-            <motion.img
-              src={hero.image}
-              alt={hero.title}
-              initial={{ scale: 1.05, opacity: 0.85 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
-        )}
-        <div className="hero-scrim" />
+      {/* 1. Framed Editorial Hero */}
+      <section className="hero-v2">
         <div className="container">
-          <motion.div
-            className="hero-content"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="hero-eyebrow">{hero?.eyebrow || 'Autumn / Winter 2026'}</div>
-            <h1 className="hero-title">{hero?.title || 'Architectural silhouettes built for daily wear.'}</h1>
-            <p className="hero-subtitle">
-              {hero?.subtitle || 'Full-grain leathers, sculpted foam midsoles, and understated lines designed to move seamlessly from studio to street.'}
-            </p>
-            <div className="hero-actions">
-              <Link to={hero?.cta_link || '/shop'} className="btn btn-lg hero-btn-light">
-                {hero?.cta_label || 'Shop Collection'} <ArrowRight size={16} />
-              </Link>
-              <Link to="/shop?collection=new" className="btn btn-lg hero-btn-outline">
-                New Arrivals
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Trust Strip */}
-      <section className="trust-strip">
-        <div className="container trust-grid">
-          <div className="trust-item">
-            <Truck size={19} className="trust-icon" />
-            <div>
-              <div className="trust-title">Complimentary Shipping</div>
-              <div className="trust-desc">On all orders above ₹4,999</div>
-            </div>
-          </div>
-          <div className="trust-item">
-            <RefreshCw size={19} className="trust-icon" />
-            <div>
-              <div className="trust-title">30-Day Exchanges</div>
-              <div className="trust-desc">Effortless size swaps at home</div>
-            </div>
-          </div>
-          <div className="trust-item">
-            <ShieldCheck size={19} className="trust-icon" />
-            <div>
-              <div className="trust-title">Authentic Craft</div>
-              <div className="trust-desc">Verified leathers & durable soles</div>
-            </div>
-          </div>
-          <div className="trust-item">
-            <Award size={19} className="trust-icon" />
-            <div>
-              <div className="trust-title">1-Year Guarantee</div>
-              <div className="trust-desc">Covered against manufacturing flaws</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Shop by Category */}
-      <section className="section">
-        <div className="container">
-          <ScrollReveal>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Categories</div>
-                <h2 className="section-title">Shop by Silhouette</h2>
+          <div className="hero-v2-card">
+            {hero?.image && (
+              <motion.img
+                src={hero.image}
+                alt={hero.title}
+                className="hero-v2-img"
+                initial={{ scale: 1.04, opacity: 0.9 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
+            <div className="hero-v2-scrim" />
+            <motion.div
+              className="hero-v2-content"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="hero-eyebrow">{hero?.eyebrow || 'Autumn / Winter 2026'}</span>
+              <h1 className="hero-v2-title">{hero?.title || 'Architectural silhouettes built for daily wear.'}</h1>
+              <p className="hero-v2-subtitle">
+                {hero?.subtitle || 'Full-grain leathers, sculpted foam midsoles, and understated lines designed to stay in rotation.'}
+              </p>
+              <div className="hero-actions">
+                <Link to={hero?.cta_link || '/shop'} className="btn btn-lg hero-btn-light">
+                  {hero?.cta_label || 'Shop Collection'} <ArrowRight size={16} />
+                </Link>
+                <a href="#curated-drops" className="btn btn-lg hero-btn-outline">
+                  Browse Drops
+                </a>
               </div>
-              <Link to="/shop" className="section-link">
-                View all <ArrowRight size={14} />
-              </Link>
-            </div>
-          </ScrollReveal>
+            </motion.div>
 
-          {loading ? (
-            <div className="category-grid">
-              {[...Array(5)].map((_, i) => <div key={i} className="skeleton" style={{ height: 190 }} />)}
-            </div>
-          ) : (
-            <div className="category-grid">
-              {(data?.categories || []).slice(0, 5).map((cat, idx) => (
-                <ScrollReveal key={cat.id} delay={idx * 0.04}>
-                  <Link to={`/shop?category=${cat.slug}`} className="category-card">
-                    <div className="category-card-img">
-                      {cat.image ? (
-                        <img src={cat.image} alt={cat.name} loading="lazy" />
-                      ) : (
-                        <div style={{ height: '100%', background: 'var(--surface-muted)' }} />
-                      )}
-                    </div>
-                    <div className="category-card-body">
-                      <span className="category-card-name">{cat.name}</span>
-                      <span className="category-card-count">{cat.product_count} styles</span>
-                    </div>
+            {categories.length > 0 && (
+              <div className="hero-quick-links">
+                {categories.slice(0, 5).map((cat) => (
+                  <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="hero-pill">
+                    {cat.name}
                   </Link>
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* New Arrivals */}
-      <section className="section-tight">
+      {/* 2. Tabbed Curated Drops (New Arrivals / Best Sellers / Trending) */}
+      <section className="section" id="curated-drops">
         <div className="container">
-          <ScrollReveal>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Just Landed</div>
-                <h2 className="section-title">New Arrivals</h2>
-              </div>
-              <Link to="/shop?collection=new" className="section-link">
-                Explore new <ArrowRight size={14} />
-              </Link>
+          <div className="drops-header">
+            <div>
+              <div className="section-eyebrow">Curated Edit</div>
+              <h2 className="section-title">Featured Footwear</h2>
             </div>
-          </ScrollReveal>
+
+            <div className="drops-tabs" role="tablist" aria-label="Product collections">
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`drops-tab ${isActive ? 'active' : ''}`}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    {tab.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="drops-tab-indicator"
+                        className="drops-tab-indicator"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {loading ? (
             <div className="product-grid">
               {[...Array(4)].map((_, i) => <div key={i} className="skeleton" style={{ height: 320 }} />)}
             </div>
           ) : (
-            <div className="product-grid">
-              {(data?.new_arrivals || []).map((p) => <ProductCard key={p.id} product={p} />)}
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                className="product-grid"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {activeProducts.map((p) => <ProductCard key={p.id} product={p} />)}
+              </motion.div>
+            </AnimatePresence>
           )}
+
+          <div className="drops-footer">
+            <Link to={activeTabMeta.link} className="btn btn-secondary">
+              View All {activeTabMeta.label} <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Editorial Promo Banners */}
-      {promos.length > 0 && (
-        <section className="section">
+      {/* 3. Asymmetric Bento Category Grid */}
+      {categories.length > 0 && (
+        <section className="section-tight">
           <div className="container">
-            <div className="promo-grid">
-              {promos.slice(0, 2).map((b, idx) => (
-                <ScrollReveal key={b.id} delay={idx * 0.08}>
-                  <Link to={b.cta_link || '/shop'} className="promo-card">
-                    <img src={b.image} alt={b.title} loading="lazy" />
-                    <div className="promo-card-content">
-                      {b.eyebrow && (
-                        <div style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6, opacity: 0.85 }}>
-                          {b.eyebrow}
-                        </div>
-                      )}
-                      <h3>{b.title}</h3>
-                      {b.subtitle && <p>{b.subtitle}</p>}
-                      <span className="btn btn-sm hero-btn-light">{b.cta_label || 'Explore'}</span>
+            <ScrollReveal>
+              <div className="section-header">
+                <div>
+                  <div className="section-eyebrow">Departments</div>
+                  <h2 className="section-title">Shop by Silhouette</h2>
+                </div>
+                <Link to="/shop" className="section-link">
+                  All footwear <ArrowRight size={14} />
+                </Link>
+              </div>
+            </ScrollReveal>
+
+            <div className="bento-grid">
+              {categories.slice(0, 5).map((cat, idx) => (
+                <ScrollReveal
+                  key={cat.id}
+                  delay={idx * 0.05}
+                  className={idx === 0 ? 'bento-item bento-lead' : 'bento-item'}
+                >
+                  <Link to={`/shop?category=${cat.slug}`} className="bento-card">
+                    {cat.image && <img src={cat.image} alt={cat.name} loading="lazy" />}
+                    <div className="bento-scrim" />
+                    <div className="bento-meta">
+                      <div>
+                        <div className="bento-name">{cat.name}</div>
+                        <div className="bento-count">{cat.product_count} {cat.product_count === 1 ? 'style' : 'styles'}</div>
+                      </div>
+                      <span className="bento-arrow">
+                        <ArrowRight size={15} />
+                      </span>
                     </div>
                   </Link>
                 </ScrollReveal>
@@ -210,106 +207,145 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Best Sellers */}
-      <section className="section-tight">
-        <div className="container">
-          <ScrollReveal>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Most Loved</div>
-                <h2 className="section-title">Best Sellers</h2>
-              </div>
-              <Link to="/shop?collection=bestseller" className="section-link">
-                Shop best sellers <ArrowRight size={14} />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div className="product-grid">
-            {(data?.best_sellers || []).map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* Brand Introduction */}
-      <section className="section brand-intro" style={{ marginTop: 40 }}>
-        <div className="container brand-intro-grid">
-          <ScrollReveal>
-            <div className="section-eyebrow">Our Craft</div>
-            <h2 className="section-title" style={{ fontSize: 28, marginBottom: 14 }}>
-              Fewer silhouettes. Better materials. Built to stay in rotation.
-            </h2>
-            <p className="text-muted" style={{ fontSize: 14.5, lineHeight: 1.7, maxWidth: 520 }}>
-              Every pair at URBANE SOLE starts with tactile natural uppers, balanced anatomical lasts, and stitched or vulcanized outsoles chosen to age with character. No loud branding—just disciplined proportion and all-day comfort.
-            </p>
-            <div style={{ marginTop: 22 }}>
-              <Link to="/about" className="btn btn-secondary">
-                Read Our Story <ArrowRight size={15} />
-              </Link>
-            </div>
-            <div className="brand-stats">
-              <div>
-                <div className="brand-stat-num">100%</div>
-                <div className="text-caption">Footwear focused</div>
-              </div>
-              <div>
-                <div className="brand-stat-num">30 Days</div>
-                <div className="text-caption">Easy exchanges</div>
-              </div>
-              <div>
-                <div className="brand-stat-num">4.8 / 5</div>
-                <div className="text-caption">Customer rating</div>
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.1}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {(data?.featured || []).slice(0, 2).map((p) => (
-                <Link key={p.id} to={`/product/${p.slug}`} style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--surface-muted)', aspectRatio: '1/1' }}>
-                  {p.primary_image && <img src={p.primary_image} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-                </Link>
-              ))}
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* Trending Footwear */}
-      {(data?.trending || []).length > 0 && (
+      {/* 4. Product In Focus Spotlight */}
+      {spotlight && (
         <section className="section">
           <div className="container">
             <ScrollReveal>
-              <div className="section-header">
-                <div>
-                  <div className="section-eyebrow">In Rotation</div>
-                  <h2 className="section-title">Trending Footwear</h2>
-                </div>
-                <Link to="/shop?collection=trending" className="section-link">
-                  See all trending <ArrowRight size={14} />
+              <div className="spotlight-card">
+                <Link to={`/product/${spotlight.slug}`} className="spotlight-media">
+                  {spotlight.primary_image && (
+                    <img src={spotlight.primary_image} alt={spotlight.name} loading="lazy" />
+                  )}
                 </Link>
+                <div className="spotlight-body">
+                  <div className="section-eyebrow">In Focus · {spotlight.brand?.name}</div>
+                  <h2 className="spotlight-title">{spotlight.name}</h2>
+                  <p className="text-muted" style={{ fontSize: 14.5, lineHeight: 1.7, maxWidth: 440 }}>
+                    {spotlight.short_description}
+                  </p>
+                  <div className="price-row" style={{ marginTop: 4 }}>
+                    <span style={{ fontSize: 20, fontWeight: 600 }}>{formatPrice(spotlight.sale_price)}</span>
+                    {Number(spotlight.discount_percent) > 0 && (
+                      <span className="price-old">{formatPrice(spotlight.price)}</span>
+                    )}
+                  </div>
+                  {spotlight.colors?.length > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span className="text-caption">Colorway:</span>
+                      <div className="swatch-row">
+                        {spotlight.colors.map((c) => (
+                          <span key={c.name} className="swatch-dot" style={{ backgroundColor: c.hex, width: 14, height: 14 }} title={c.name} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
+                    <Link to={`/product/${spotlight.slug}`} className="btn btn-primary btn-lg">
+                      Shop This Pair <ArrowRight size={15} />
+                    </Link>
+                    <Link to={`/shop?category=${spotlight.category?.slug || ''}`} className="btn btn-secondary btn-lg">
+                      More {spotlight.category?.name}
+                    </Link>
+                  </div>
+                </div>
               </div>
             </ScrollReveal>
-            <div className="product-grid">
-              {data.trending.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Editorial Lookbook Stories */}
+      {promos.length > 0 && (
+        <section className="section-tight">
+          <div className="container">
+            <div className="promo-grid">
+              {promos.slice(0, 2).map((b, idx) => (
+                <ScrollReveal key={b.id} delay={idx * 0.08}>
+                  <Link to={b.cta_link || '/shop'} className="promo-card promo-card-v2">
+                    <img src={b.image} alt={b.title} loading="lazy" />
+                    <div className="promo-card-content">
+                      {b.eyebrow && (
+                        <div className="promo-eyebrow">{b.eyebrow}</div>
+                      )}
+                      <h3>{b.title}</h3>
+                      {b.subtitle && <p>{b.subtitle}</p>}
+                      <span className="promo-cta">
+                        {b.cta_label || 'Explore'} <ArrowRight size={14} />
+                      </span>
+                    </div>
+                  </Link>
+                </ScrollReveal>
+              ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* Newsletter */}
+      {/* 6. Brand Craft & Promises (unified calm band) */}
+      <section className="section">
+        <div className="container">
+          <ScrollReveal>
+            <div className="craft-band">
+              <div className="craft-band-copy">
+                <div className="section-eyebrow">The Standard</div>
+                <h2 className="section-title" style={{ fontSize: 26, marginBottom: 12 }}>
+                  Fewer silhouettes. Better materials. Built to stay in rotation.
+                </h2>
+                <p className="text-muted" style={{ fontSize: 14.5, lineHeight: 1.7 }}>
+                  Every pair begins with tactile full-grain uppers, anatomical lasts, and stitched or vulcanized outsoles chosen to age with quiet character.
+                </p>
+                <Link to="/about" className="section-link" style={{ marginTop: 18 }}>
+                  Read our story <ArrowRight size={14} />
+                </Link>
+              </div>
+
+              <div className="craft-pillars">
+                <div className="craft-pillar">
+                  <Truck size={18} className="trust-icon" />
+                  <div>
+                    <div className="trust-title">Complimentary Shipping</div>
+                    <div className="trust-desc">Free express delivery above ₹4,999</div>
+                  </div>
+                </div>
+                <div className="craft-pillar">
+                  <RefreshCw size={18} className="trust-icon" />
+                  <div>
+                    <div className="trust-title">30-Day Exchanges</div>
+                    <div className="trust-desc">Simple doorstep size swaps</div>
+                  </div>
+                </div>
+                <div className="craft-pillar">
+                  <ShieldCheck size={18} className="trust-icon" />
+                  <div>
+                    <div className="trust-title">Verified Materials</div>
+                    <div className="trust-desc">Full-grain leathers & natural soles</div>
+                  </div>
+                </div>
+                <div className="craft-pillar">
+                  <Award size={18} className="trust-icon" />
+                  <div>
+                    <div className="trust-title">1-Year Guarantee</div>
+                    <div className="trust-desc">Protection against defects</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* 7. Quiet Newsletter */}
       <section className="section-tight">
         <div className="container">
           <ScrollReveal>
-            <div className="newsletter-box">
-              <div style={{ maxWidth: 460 }}>
-                <div className="section-eyebrow">Private Access</div>
-                <h2 className="section-title" style={{ marginBottom: 6 }}>Join the URBANE SOLE list</h2>
-                <p className="text-muted" style={{ fontSize: 13.5 }}>
-                  Early access to small-batch drops, restock alerts, and seasonal archival pricing.
-                </p>
-              </div>
-              <form className="newsletter-form" onSubmit={handleNewsletter}>
+            <div className="newsletter-v2">
+              <div className="section-eyebrow">Private Access</div>
+              <h2 className="section-title" style={{ marginBottom: 8 }}>Join the URBANE SOLE list</h2>
+              <p className="text-muted" style={{ fontSize: 14, maxWidth: 460, margin: '0 auto 22px' }}>
+                Receive early access to small-batch drops, restock alerts, and seasonal archive invitations.
+              </p>
+              <form className="newsletter-v2-form" onSubmit={handleNewsletter}>
                 <input
                   type="email"
                   className="form-input"
@@ -319,7 +355,7 @@ export default function HomePage() {
                   required
                 />
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Subscribing...' : 'Subscribe'}
+                  {submitting ? 'Joining...' : 'Subscribe'}
                 </button>
               </form>
             </div>
